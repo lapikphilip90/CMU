@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Student Portal"><title>Student Portal</title><link rel="stylesheet" href="style.css"></head><body data-page="finances"><div id="appView">    <header class="portal-top"><div class="portal-top-inner"><div class="portal-university" id="portalUniversity"></div><div class="portal-user"><div id="portalUserName"></div><div><a href="#" data-demo-action="FAQ">FAQ</a> | <a href="#" data-demo-action="Feedback">Feedback</a> | <a href="#" id="logoutBtn">Logout</a></div></div></div></header>
+    <nav class="portal-nav" aria-label="Student portal navigation"><div class="portal-nav-inner"><div class="portal-site-title">Student Information Online</div><div class="portal-menu" id="navItems"></div></div></nav>
+<main class="portal-container"><section id="finances" class="section"></section></main></div><div id="accessDialogBackdrop" class="access-dialog-backdrop hidden" role="presentation"><div class="access-dialog" role="alertdialog" aria-modal="true" aria-labelledby="accessDialogTitle" aria-describedby="accessDialogMessage"><h2 id="accessDialogTitle">Access Restricted</h2><p id="accessDialogMessage">Please disable your ad blocker or VPN and refresh the page to continue.</p><button id="accessDialogClose" type="button">OK</button></div></div><footer class="footer"><div class="footer-inner"><div id="footerLeft"></div><div id="footerRight"></div></div></footer><script src="script.js"></script><style>
+#demoPayNow{background:#16804a;color:#fff;border:0;border-radius:4px;padding:12px 30px;font-size:16px;font-weight:700;cursor:pointer;margin-top:6px}
+#demoPayNow:hover,#demoPayNow:focus-visible{background:#116639}
+</style>
+<script>
+/* Demonstration-only payment action. No payment or network-security check occurs. */
+document.addEventListener('DOMContentLoaded',function(){
+  const section=document.getElementById('finances');
+  if(!section)return;
+  const card=Array.from(section.querySelectorAll('.card')).find(el=>el.querySelector('h3')?.textContent.trim()==='Financial Aid');
+  if(!card)return;
+  card.innerHTML='<h3>Payment</h3><button id="demoPayNow" type="button">Pay Now</button>';
+  card.querySelector('button').addEventListener('click',function(){
+    const backdrop=document.getElementById('accessDialogBackdrop');
+    if(backdrop){
+      document.getElementById('accessDialogTitle').textContent='You have no unpaid charges.';
+      document.getElementById('accessDialogMessage').textContent='Check back here if new fees are added to your account.';
+      backdrop.classList.remove('hidden');
+    }else{
+      alert('Unsecure network detected. Please connect to a secure Wi-Fi network');
+    }
+  });
+});
+</script></body></html>
