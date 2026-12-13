@@ -178,14 +178,23 @@ function renderRegistration(){
 function renderTimetable(){
  const d=PORTAL_DATA.registration;
  const days=[['M','Mon'],['T','Tues'],['W','Wed'],['R','Thur'],['F','Fri']];
- const startMinutes=c=>{const m=c.time.match(/^(\d{1,2}):(\d{2})(AM|PM)/);return m?Number(m[1])%12*60+Number(m[2])+(m[3]==='PM'?720:0):9999};
- const times=Array.from({length:9},(_,i)=>(i+9)*60);
+ const parseTime=value=>{const m=value.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);return m?(Number(m[1])%12)*60+Number(m[2])+(m[3].toUpperCase()==='PM'?720:0):null;};
+ const firstMinute=9*60,lastMinute=17*60,minutesPerHour=64;
  const hourLabel=t=>{const h=t/60;return h===12?'Noon':`${h>12?h-12:h} ${h>=12?'PM':'AM'}`;};
- const rows=times.map(t=>{
-
-   const cells=days.map(([code])=>`<td>${d.courses.filter(c=>c.days===code&&Math.floor(startMinutes(c)/60)===t/60).map(c=>`<div class="timetable-course timetable-${c.title==='Business Management'?'green':({'49-760':'blue','49-750':'purple','49-751':'magenta','49-755':'orange','49-772':'pink'}[c.code]||'blue')}"><strong>${esc(c.code)} · Sec ${esc(c.sec)}</strong><span>${esc(c.title)}</span><span>${esc(c.time)}</span><span>${esc(c.building)}</span><span>${esc(c.instructor)}</span></div>`).join('')}</td>`).join('');
-   return `<tr><th scope="row">${hourLabel(t)}</th>${cells}</tr>`;
+ const hourLines=Array.from({length:9},(_,i)=>`<div class="timetable-hour-label" style="top:${i*minutesPerHour}px">${hourLabel(firstMinute+i*60)}</div>`).join('');
+ const dayColumns=days.map(([code,label])=>{
+   const blocks=d.courses.filter(c=>c.days===code).map(c=>{
+     const parts=c.time.split(/\s*[–—-]\s*/);
+     const start=parseTime(parts[0]),end=parseTime(parts[1]||'');
+     if(start===null||end===null||end<=start)return '';
+     const top=(start-firstMinute)/60*minutesPerHour;
+     const height=(end-start)/60*minutesPerHour;
+     const color=c.title==='Business Management'?'green':({'49-760':'blue','49-750':'purple','49-751':'magenta','49-755':'orange','49-772':'pink'}[c.code]||'blue');
+     return `<div class="timetable-course timetable-${color} timetable-positioned" style="top:${top}px;height:${height}px" title="${esc(c.title)} · ${esc(c.time)}"><strong>${esc(c.code)} · Sec ${esc(c.sec)}</strong><span>${esc(c.title)}</span><span>${esc(c.time)}</span><span>${esc(c.building)}</span><span>${esc(c.instructor)}</span></div>`;
+   }).join('');
+   return `<div class="timetable-day"><div class="timetable-day-heading">${esc(label)}</div><div class="timetable-day-track">${blocks}</div></div>`;
  }).join('');
+ const schedule=`<div class="timetable-precise"><div class="timetable-time-column"><div class="timetable-time-heading"></div><div class="timetable-time-track">${hourLines}</div></div>${dayColumns}</div>`;
  const planned=[
   ['Foundations of Software Management','48760 : 12.0 units','A : 10:00AM to 11:50AM M','blue'],
   ['Integrated Thinking for Innovation','49750 : 6.0 units','A : 01:30PM to 03:20PM T','purple'],
@@ -195,7 +204,7 @@ function renderTimetable(){
   ['Business Management','49751 : 6.0 units','B : 03:00PM to 04:50PM F','green']
  ];
  const cards=planned.map(([title,number,section,color])=>`<div class="planned-card planned-${color}" ${title==='Business Management'?'data-course-code="49751" data-section="B"':''}><button type="button" class="planned-close" aria-label="Close ${esc(title)}" title="Close">&times;</button><strong>${esc(title)}</strong><span>${esc(number)}</span><span>${esc(section)}</span></div>`).join('');
- $('timetable').innerHTML=`<h1 class="page-title">Timetable</h1><p class="lead">Weekly class timetable</p><div class="timetable-layout"><div class="card"><h3>Class Schedule - ${esc(d.term)}</h3><div class="timetable-wrap"><table class="timetable-table"><thead><tr><th></th>${days.map(([,label])=>`<th>${esc(label)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></div><details class="planned-sidebar" open><summary>Planned Schedule</summary><div class="planned-sidebar-body"><h3>Add course to planned schedule</h3><p><a href="#" data-planned-link="search">Search for a course to add</a>, or type the course number below and click 'Add'</p><form id="plannedAddForm" class="planned-add-row"><input id="plannedCourseInput" type="text" aria-label="Course number" placeholder="Course number" required><button type="submit">Add</button></form><p id="plannedFeedback" class="planned-feedback" aria-live="polite"></p><h3 class="planned-program-title">Master of Science in Software Management</h3><div id="plannedCourseCards">${cards}</div><div class="planned-bottom"><h3>Course Delivery Modes</h3><p>Course delivery modalities can be viewed in SIO in a number of ways.</p><a href="#" data-planned-link="learn">» Learn More</a></div></div></details></div>`;
+ $('timetable').innerHTML=`<h1 class="page-title">Timetable</h1><p class="lead">Weekly class timetable</p><div class="timetable-layout"><div class="card"><h3>Class Schedule - ${esc(d.term)}</h3><div class="timetable-wrap">${schedule}</div></div><details class="planned-sidebar" open><summary>Planned Schedule</summary><div class="planned-sidebar-body"><h3>Add course to planned schedule</h3><p><a href="#" data-planned-link="search">Search for a course to add</a>, or type the course number below and click 'Add'</p><form id="plannedAddForm" class="planned-add-row"><input id="plannedCourseInput" type="text" aria-label="Course number" placeholder="Course number" required><button type="submit">Add</button></form><p id="plannedFeedback" class="planned-feedback" aria-live="polite"></p><h3 class="planned-program-title">Master of Science in Software Management</h3><div id="plannedCourseCards">${cards}</div><div class="planned-bottom"><h3>Course Delivery Modes</h3><p>Course delivery modalities can be viewed in SIO in a number of ways.</p><a href="#" data-planned-link="learn">» Learn More</a></div></div></details></div>`;
 }
 function renderFinances(){
  const d=PORTAL_DATA.finances;
