@@ -75,7 +75,7 @@ const PORTAL_DATA = {
   },
   finances: {
     title:'Student Account', description:'Account payment summary.', currency:'',
-    balance:'0.00', paymentsPosted:'$19,250.00', financialAid:'Not Received',
+    balance:'$0.00', paymentsPosted:'$19,250.00', financialAid:'Not Received',
     balanceNote:'Unpaid Balance', paymentsNote:'Transaction total', aidNote:'Aid status',
     activityTitle:'Recent Account Activity', transactions:[
       {date:'Dec 04, 2026', description:'Payment Received (Online)', charges:'', payments:'$6,000.00', status:'Recorded'},
@@ -201,7 +201,7 @@ function renderFinances(){
  const d=PORTAL_DATA.finances;
  $('finances').innerHTML=`<h1 class="page-title">${esc(d.title)}</h1><p class="lead">${esc(d.description)}</p><div class="grid">
  <article class="card"><h3>Account Balance</h3><div class="metric">${money(d.balance)}</div><div class="muted">${esc(d.balanceNote)}</div></article>
- <article class="card"><h3>Payments Paid</h3><div class="metric">${money(d.paymentsPosted)}</div><div class="muted">${esc(d.paymentsNote)}</div></article>
+ <article class="card"><h3>Payments Received</h3><div class="metric" style="color: #15803D;">${money(d.paymentsPosted)}</div><div class="muted">${esc(d.paymentsNote)}</div></article>
  <article class="card"><h3>Financial Aid</h3><div class="metric">${esc(d.financialAid)}</div><div class="muted">${esc(d.aidNote)}</div></article>
  <article class="card full"><h3>${esc(d.activityTitle)}</h3><table><thead><tr><th>Date</th><th>Description</th><th>Charges</th><th>Payments</th><th>Status</th></tr></thead><tbody>${d.transactions.map(t=>`<tr><td>${esc(t.date)}</td><td>${esc(t.description)}</td><td>${money(t.charges)}</td><td>${money(t.payments)}</td><td><span class="status">${esc(t.status)}</span></td></tr>`).join('')}</tbody></table></article></div>`;
 }
